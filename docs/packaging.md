@@ -188,6 +188,8 @@ denies work in a repo's *primary* checkout, per
   `switch`, `checkout`, `merge`, `rebase`, `reset`, `stash`, …). Read-only git, `fetch`, `push`,
   `branch` and `git worktree …` pass, because creating the worktree must be possible from the
   primary checkout.
+- **Keeping main current:** `git switch main|master` and `git pull --ff-only [origin main|master]`
+  pass, in exactly those forms, for `/sdlc:sync-main`.
 - **Primary vs linked:** `git rev-parse --git-dir` equals `--git-common-dir` only in the
   primary checkout.
 - **Fails open** when it can't be sure: not a git repo, a path outside a repo, a remote session

@@ -64,7 +64,8 @@ checkout, named `<repo>-<slug>`. Work only inside it. To tell where you are,
 working-tree-changing git commands (`commit`, `add`, `switch`, `checkout`, `merge`, `rebase`,
 `reset`, `stash`, …) in the primary checkout, and says how to create a worktree. Read-only git,
 `fetch`, `push`, `branch` and `git worktree …` still work there, since creating a worktree has
-to be possible. `/sdlc:new-branch` and `/sdlc:ship` create the worktree for you.
+to be possible, and so do `git switch main` and `git pull --ff-only`, so the primary checkout
+can be kept current (`/sdlc:sync-main`). `/sdlc:new-branch` and `/sdlc:ship` create the worktree for you.
 
 - A fresh worktree has no untracked files: install dependencies and copy `.env`-style files
   yourself.

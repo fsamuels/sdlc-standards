@@ -4,6 +4,17 @@ All notable changes to the `sdlc` plugin are recorded here. Versions refer to
 [`plugins/sdlc/.claude-plugin/plugin.json`](plugins/sdlc/.claude-plugin/plugin.json). What
 earns a minor vs a patch is defined in [`docs/packaging.md`](docs/packaging.md#versioning).
 
+## 0.13.0
+
+- **New skill: `/sdlc:sync-main`**
+  ([`skills/sync-main`](plugins/sdlc/skills/sync-main/SKILL.md)). Switches the primary checkout
+  to `main`, fast-forwards it, and summarizes what arrived, calling out anything needing action.
+  It stops on uncommitted tracked changes or a diverged `main`, never discards or deletes, and
+  runs on `haiku`.
+- **Worktree hook allows keeping `main` current.** `git switch main|master` and
+  `git pull --ff-only [origin main|master]` now pass in the primary checkout; before, the hook
+  blocked even a fast-forward. Other forms are still blocked.
+
 ## 0.12.0
 
 - **`/sdlc:ship` checks for changes it didn't make, then creates its own worktree without

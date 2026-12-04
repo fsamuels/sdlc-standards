@@ -25,6 +25,10 @@ import { dirname, resolve } from "node:path";
 const EDIT_TOOLS = new Set(["Edit", "Write", "NotebookEdit", "MultiEdit"]);
 const MUTATING_GIT =
   /(^|[;&|(]\s*|\bthen\s+|\bdo\s+)git\s+(commit|add|rm|mv|switch|checkout|restore|merge|rebase|reset|stash|cherry-pick|revert|pull|apply|am|clean)\b/;
+// Returning the primary checkout to an up-to-date main creates no work there, so these exact
+// forms pass (`/sdlc:sync-main` uses them).
+const SYNC_MAIN =
+  /\bgit\s+(switch\s+(main|master)|pull\s+--ff-only(\s+origin\s+(main|master))?)(?=[ \t]*($|[;&|)\n]))/g;
 const CD_OR_DASH_C = /(^|[;&|(]\s*)cd\s|\bgit\s+(-C|--git-dir|--work-tree)\b/;
 
 function readStdin() {
@@ -84,7 +88,7 @@ function main() {
     what = `edit ${target}`;
   } else if (input.tool_name === "Bash") {
     const command = input.tool_input?.command ?? "";
-    if (!MUTATING_GIT.test(command) || CD_OR_DASH_C.test(command)) return allow();
+    if (!MUTATING_GIT.test(command.replace(SYNC_MAIN, "git status")) || CD_OR_DASH_C.test(command)) return allow();
     what = "run a git command that changes the working tree";
   } else {
     return allow();
