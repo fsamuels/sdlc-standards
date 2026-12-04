@@ -61,6 +61,9 @@ upward.
   chore-corral's proven local skills (see
   [audit 3](#audit-3--chore-corral-2026-08-16)) rather than designed from
   scratch.
+- **Catching up** — `/sdlc:sync-main` returns the primary checkout to `main`,
+  fast-forwards it and summarizes what arrived. See
+  [`plugins/sdlc/skills/sync-main/`](plugins/sdlc/skills/sync-main/SKILL.md).
 - **End-to-end shipping** — `/sdlc:ship <feature>` chains `new-branch`,
   implementation, `create-pr`, a code review posted to the PR, a fix round
   and a merge on green CI (`--no-merge` stops before the merge). See
