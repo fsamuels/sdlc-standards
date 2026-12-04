@@ -18,7 +18,8 @@ entry for 0.7.0.
 The skill only runs when the user types `/sdlc:ship` (`disable-model-invocation: true`), so a
 feature described in passing never triggers an auto-merge.
 
-**Invoking this skill is the user's permission to push, open a PR, comment on it, and — unless
+**Invoking this skill is the user's permission to create a git worktree and branch for the run —
+don't ask — and to push, open a PR, comment on it, and — unless
 `--no-merge` is given — merge it.** That permission covers this one PR only.
 
 ## Cost and parallelism: who does what
@@ -139,15 +140,42 @@ build and that the code can't settle (e.g. "my time" vs. the whole team's; which
 on). Ask 1–3 questions in a single AskUserQuestion call, each with a recommended option first,
 then proceed. Don't ask about things with an obvious default; pick it and mention it in the PR.
 
-### 2. Branch
+### 2. Check the checkout, then branch into a new worktree
 
-Run `/sdlc:new-branch` inline with the type that fits the work (`feature`, `bugfix`, …) and a
-slug from the description. **This creates a new worktree and moves the run into it** — local
-sessions never work in the primary checkout, and a hook blocks edits and commits there. Every
-later step, including subagents' file edits, happens inside that worktree: give subagents its
-absolute path. On a platform-assigned `claude/*` branch, follow `core.md`'s rule for
-those branches. It branches from the latest `origin/main`; if a long clarify step or build
-follows, sync again per "Concurrent development" before step 4.
+**First, always look for changes this run didn't make** in the current checkout, and look
+hardest when it's on `main`:
+
+```
+git branch --show-current
+git status --porcelain                  # uncommitted and untracked files
+git fetch origin main
+git log origin/main..HEAD --oneline     # local commits not on origin/main
+```
+
+**Leave whatever you find exactly where it is.** Don't stash, commit, reset, move or copy it,
+and don't let it into this PR. Remember it for the final report (step 10): the branch, the files
+and the commits. It never stops the run and never needs a question. If the feature clearly
+depends on one of those changes (it edits the same code, or the description refers to it), still
+build from `origin/main`, and say so prominently in the report.
+
+**Then create a new worktree, without asking.** Every run gets its own, even if the session is
+already in a linked worktree. Use `/sdlc:new-branch`'s naming with the type that fits the work
+(`feature`, `bugfix`, …) and a slug from the description, but always its `git worktree add` form,
+with no confirmation prompts:
+
+```
+git worktree add -b <prefix>/<slug> <parent-of-primary>/<repo>-<slug> origin/main
+```
+
+The primary checkout is the first entry of `git worktree list`; the new directory is its sibling.
+If the branch or directory name is taken, add a numeric suffix rather than asking or reusing it.
+
+Move the run into the new directory with `EnterWorktree` (`path`). If it refuses, carry on using
+absolute paths and `git -C <path>` for every command. Every later step, including subagents' file
+edits, happens inside that worktree: give subagents its absolute path. On a platform-assigned
+`claude/*` branch, follow `core.md`'s rule for those branches; a remote session's ephemeral
+clone needs no worktree. If a long clarify step or build follows, sync again per "Concurrent
+development" before step 4.
 
 ### 3. Build
 
@@ -279,12 +307,13 @@ squashed branch never counts as merged), then `git fetch --prune`. If the run st
 
 - what shipped (one or two sentences, user-facing),
 - the merge commit or the PR link, and the deploy result from step 9,
+- changes found in the original checkout at step 2 and left there (or "none"),
 - review findings fixed vs. answered, with the deferred ones named,
 - anything not verified (e.g. not checked in a browser).
 
 ## Stop and ask instead of continuing when
 
-- the working tree has uncommitted changes you didn't make,
+- the run's own worktree gains changes you didn't make (something else is writing to it),
 - a check fails and the cause isn't in this PR's diff,
 - a human reviewer requests changes you'd have to guess at,
 - a conflict's resolution depends on intent you can't determine from either side's commits,
