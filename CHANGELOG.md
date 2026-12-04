@@ -4,6 +4,16 @@ All notable changes to the `sdlc` plugin are recorded here. Versions refer to
 [`plugins/sdlc/.claude-plugin/plugin.json`](plugins/sdlc/.claude-plugin/plugin.json). What
 earns a minor vs a patch is defined in [`docs/packaging.md`](docs/packaging.md#versioning).
 
+## 0.12.0
+
+- **`/sdlc:ship` checks for changes it didn't make, then creates its own worktree without
+  asking.** Step 2 now starts by looking at the current checkout (branch, uncommitted and
+  untracked files, commits not on `origin/main`), leaves anything found exactly where it is and
+  out of the PR, and lists it in the final report. It always creates a new sibling worktree from
+  `origin/main`, with no confirmation, adding a suffix if the name is taken. Pre-existing
+  uncommitted changes no longer stop the run; only unexpected changes inside the run's own
+  worktree do. Minor under the versioning policy: changed skill behavior.
+
 ## 0.11.0
 
 - **`/sdlc:ship` verifies the deploy.** New step 9, after the merge: finds the deployment
